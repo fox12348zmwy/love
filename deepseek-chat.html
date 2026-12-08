@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%234d6bfe'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white'>D</text></svg>">
-<title>DeepSeek</title>
+<title>ChatLab</title>
 <style>
 :root{--bg:#191a1c;--panel:#212226;--bubble:#2e3034;--text:#ececed;--sub:#8d8f96;--accent:#4d6bfe;--line:#ffffff14}
 *{box-sizing:border-box}
@@ -64,12 +64,12 @@ footer{flex:none;display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc
 <body>
 <div id="err"></div>
 <header>
-  <div class="brand"><span class="logo">🐋</span>DeepSeek<span id="mode" class="tag">整活模式</span></div>
+  <div class="brand"><span class="logo">🐋</span>ChatLab<span id="mode" class="tag">整活模式</span></div>
   <div class="acts"><button id="thinkBtn">深度思考</button><button id="clear">清空</button><button id="gear">⚙</button></div>
 </header>
 <main id="list"></main>
 <footer>
-  <textarea id="input" rows="1" enterkeyhint="send" placeholder="给 DeepSeek 发送消息"></textarea>
+  <textarea id="input" rows="1" enterkeyhint="send" placeholder="给 ChatLab 发送消息"></textarea>
   <button id="send">发送</button>
 </footer>
 <div id="sheet">
@@ -77,8 +77,8 @@ footer{flex:none;display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc
     <h3>设置</h3>
     <div class="field"><label>API Key（只存在你这台手机上）</label><input id="f-key" type="password" placeholder="sk-..."></div>
     <div class="field"><label>接口地址</label><input id="f-url" placeholder="https://api.deepseek.com"></div>
-    <div class="field"><label>模型</label><input id="f-model" placeholder="deepseek-chat"></div>
-    <div class="field"><label>思考模型（深度思考打开时用）</label><input id="f-tmodel" placeholder="deepseek-reasoner"></div>
+    <div class="field"><label>模型</label><input id="f-model" placeholder="deepseek-flash"></div>
+    <div class="field"><label>思考模型（深度思考打开时用）</label><input id="f-tmodel" placeholder="deepseek-v4-pro"></div>
     <div class="field"><label>系统提示词（人设，留空就是原味）</label><textarea id="f-sp" rows="3" placeholder="你是一只话很少的猫，回答不超过十个字。"></textarea></div>
     <label class="check"><input type="checkbox" id="f-egg"> 彩蛋：真模式下随机装一次「服务器繁忙」</label>
     <div class="note">不填 key 就是整活模式，每条回复都会崩。key、聊天记录、人设都只存在本机浏览器里，清空数据就没了。</div>
@@ -107,8 +107,10 @@ const getKey=()=>g(LS.key).trim();
 const getUrl=()=>(g(LS.url)||'https://api.deepseek.com').replace(/\/+$/,'');
 const isThink=()=>g(LS.think)==='1';
 const isEgg=()=>g(LS.egg)==='1';
-const getModel=()=>isThink()?(g(LS.tmodel)||'deepseek-reasoner'):(g(LS.model)||'deepseek-chat');
+const getModel=()=>isThink()?(g(LS.tmodel)||'deepseek-v4-pro'):(g(LS.model)||'deepseek-flash');
 const scrollBottom=()=>{list.scrollTop=list.scrollHeight;};
+if(window.visualViewport){window.visualViewport.addEventListener('resize',scrollBottom);}
+window.addEventListener('resize',scrollBottom);
 const setThinkUI=()=>thinkBtn.classList.toggle('on',isThink());
 thinkBtn.onclick=()=>{localStorage.setItem(LS.think,isThink()?'0':'1');setThinkUI();};
 
@@ -131,7 +133,7 @@ function render(){
     const c=document.createElement('div');
     c.className='card';
     c.innerHTML='<b>当前是整活模式。</b><br>你发的每一句，我都会认真思考，然后崩溃一次。'+
-      '<br>想看真的回复：右上角 ⚙ 里填自己的 DeepSeek API key。';
+      '<br>想看真的回复：右上角 ⚙ 里填自己的 API key。';
     list.appendChild(c);
   }
   for(const m of msgs)bubble(m.role,m.content);
